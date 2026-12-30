@@ -33,6 +33,7 @@ jobs:
         working-directory: iOS
         run: |
           set -euo pipefail
+          cd ios
           WORKSPACE=$(ls *.xcworkspace | head -n 1)
           SCHEME=$(xcodebuild -list -json -workspace "$WORKSPACE" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.workspace.schemes[0])})")
           echo "Workspace: $WORKSPACE, scheme: $SCHEME"
@@ -46,8 +47,8 @@ jobs:
           rm -rf Payload
           mkdir Payload
           cp -R "$APP" Payload/
-          zip -qry ../WirelessFiles-unsigned.ipa Payload
-          cd ..
+          zip -qry ../../WirelessFiles-unsigned.ipa Payload
+          cd ../..
           ls -lh WirelessFiles-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
