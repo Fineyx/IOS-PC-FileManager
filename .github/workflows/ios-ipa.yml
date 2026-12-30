@@ -34,7 +34,10 @@ jobs:
         run: |
           set -euo pipefail
           cd ios
-          WORKSPACE=$(ls *.xcworkspace | head -n 1)
+          pwd
+          ls -la
+          WORKSPACE=$(find . -maxdepth 2 -name '*.xcworkspace' -print -quit)
+          test -n "$WORKSPACE" || { echo "No .xcworkspace found"; exit 1; }
           SCHEME=$(xcodebuild -list -json -workspace "$WORKSPACE" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.workspace.schemes[0])})")
           echo "Workspace: $WORKSPACE, scheme: $SCHEME"
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
