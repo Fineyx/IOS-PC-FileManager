@@ -1,0 +1,58 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'iOS/**'
+      - '.github/workflows/ios-ipa.yml'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: iOS/package-lock.json
+
+      - name: Install JS dependencies
+        working-directory: iOS
+        run: npm ci
+
+      - name: Generate native iOS project
+        working-directory: iOS
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Build unsigned app
+        working-directory: iOS
+        run: |
+          set -euo pipefail
+          WORKSPACE=$(ls *.xcworkspace | head -n 1)
+          SCHEME=$(xcodebuild -list -json -workspace "$WORKSPACE" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.workspace.schemes[0])})")
+          echo "Workspace: $WORKSPACE, scheme: $SCHEME"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" \
+            > build.log 2>&1 || { tail -n 120 build.log; exit 1; }
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP"
+          echo "App: $APP"
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry ../WirelessFiles-unsigned.ipa Payload
+          cd ..
+          ls -lh WirelessFiles-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WirelessFiles-unsigned-ipa
+          path: WirelessFiles-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30

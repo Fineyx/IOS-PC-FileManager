@@ -10,6 +10,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
+      "bundleIdentifier": "com.fineyx.wirelessfiles",
+      "buildNumber": "1",
       "infoPlist": {
         "NSLocalNetworkUsageDescription": "连接你扫码选定的电脑，在局域网内传输所选照片和文件。",
         "NSCameraUsageDescription": "扫描电脑上的一次性配对二维码。",
