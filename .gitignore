@@ -1,0 +1,14 @@
+/.tools/
+/artifacts/
+**/bin/
+**/obj/
+**/node_modules/
+**/.expo/
+**/dist/
+*.user
+*.p12
+*.mobileprovision
+*.pfx
+*.ipa
+.env*
+.vs/

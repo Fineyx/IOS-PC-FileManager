@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "无线文件管理器",
+    "slug": "wireless-files",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "platforms": [
+      "ios"
+    ],
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "连接你扫码选定的电脑，在局域网内传输所选照片和文件。",
+        "NSCameraUsageDescription": "扫描电脑上的一次性配对二维码。",
+        "NSPhotoLibraryUsageDescription": "将你允许的照片共享给已配对的电脑，供浏览和导出。"
+      }
+    }
+  }
+}
