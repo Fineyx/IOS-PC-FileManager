@@ -23,13 +23,20 @@ Windows 是主操作界面，iPhone 负责授权。第一次连接扫一次二�
 | 电脑 | Windows 10/11 x64，和 iPhone 连接同一个 Wi-Fi，网络为「专用网络」 |
 | iPhone | 从 App Store 安装最新版 **Expo Go**（支持 SDK 58）；首次打开需要联网 |
 | Node.js | 22 或更新版本（仅运行 `启动手机端.bat` 时需要，用于启动 Expo 开发服务） |
-| Windows 客户端 | `artifacts\Windows\WirelessFiles.exe`（仓库不包含二进制，需本地构建或从发布包获取） |
+| Windows 客户端 | [Release 下载 `WirelessFiles.exe`](https://github.com/Fineyx/IOS-PC-FileManager/releases/tag/v0.1.0-phase1)（仓库不含二进制，需从 Release 下载或本地构建） |
+
+## 两种 iPhone 运行方式
+
+| 方式 | 说明 |
+| --- | --- |
+| **独立 IPA（推荐）** | 从 [Release](https://github.com/Fineyx/IOS-PC-FileManager/releases/tag/v0.1.0-phase1) 下载 `WirelessFiles-unsigned.ipa`，用全能签等工具签名后安装到 iPhone。bundle id `com.fineyx.wirelessfiles`，最低 iOS 16.4。不需要 Expo Go，也不需要电脑一直启动开发服务。签名需要你自己的有效证书、私钥和描述文件。 |
+| **Expo Go 调试** | 双击 `启动手机端.bat`，iPhone 用相机扫终端二维码，在 Expo Go 中打开。改代码后自动刷新，适合开发调试。 |
 
 ## 真机使用步骤
 
-1. 双击 `artifacts\Windows\WirelessFiles.exe`。首次运行时 Windows 防火墙会弹窗，勾选「专用网络」并允许。
-2. 双击项目根目录的 `启动手机端.bat`，保持黑色终端窗口打开。脚本会自动挑选可用端口并显示 Expo 二维码。
-3. 用 iPhone **相机**扫描终端里的二维码，选择在 Expo Go 中打开「无线文件管理器」。
+1. 双击 Release 下载的 `WirelessFiles.exe`（或本地构建的同名文件）。首次运行时 Windows 防火墙会弹窗，勾选「专用网络」并允许。
+2. 如果使用独立 IPA：在 iPhone 上签名安装「无线文件管理器」，打开后直接跳到第 4 步。如果使用 Expo Go：点「扫码连接电脑」前，先双击 `启动手机端.bat`，用 iPhone 相机扫终端二维码打开 App。
+3. 手机 App 首次启动会请求相机、照片访问权限，按提示允许。
 4. 电脑客户端进入「连接手机」页，选择电脑的局域网网卡，点「生成配对码」。
 5. 手机 App 点「扫码连接电脑」并允许相机权限，扫描电脑上的配对码；核对两端数字一致后，在电脑上点「允许连接」。
 6. 手机 App 打开「共享照片」，选择照片并确认。电脑切到「照片」页即可看到缩略图，多选后点「导出到电脑…」。
@@ -95,9 +102,15 @@ dotnet run --project tests/Loopback.csproj -c Release
 - 手机端默认关闭所有共享；照片只读，电脑不能删除或修改原件；收到的文件只放在 App 私有收件箱。
 - 每次连接都需要新的配对码，不保存长期信任。
 
+## IPA 云端构建
+
+仓库已配置 [GitHub Actions 流水线](.github/workflows/ios-ipa.yml)：在 macOS 云端执行 `expo prebuild` 和 `xcodebuild`，产出未签名 IPA。推送到 `main` 的 iOS 改动会自动构建，也可以在 Actions 页面手动点 `Run workflow`。
+
+生成的文件在 Actions 运行记录的 Artifacts 中，名为 `WirelessFiles-unsigned-ipa`。签名与安装由你在 Windows 上用自己的证书完成。
+
 ## 已知限制
 
-- 手机端目前通过 Expo Go 运行，尚未生成独立 IPA。正式安装到手机需要 Expo 云端构建（EAS Build）加苹果签名，等核心流程真机跑通后再做。
+- 独立 IPA 尚未在真机验证签名与安装；签名需要你自己的有效证书、私钥和描述文件。
 - 部分 Windows 开启 Hyper-V/WSL/Docker 后会保留 8081–8480 端口，Expo 默认端口无法绑定；`启动手机端.bat` 会自动改用 19000–19099。
 - 启动脚本把 Expo 配置目录重定向到 `%LOCALAPPDATA%\WirelessFiles\expo`，避免部分机器上 `%USERPROFILE%\.expo` 不可写。
 - 暂不支持视频、实况照片、共享文件夹、远程删除、断点续传和后台传输。
